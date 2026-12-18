@@ -1,1 +1,145 @@
-<iframe width="560" height="315" src="https://www.youtube.com/embed/WgzZRA260X0?si=K0YC3S5nw0TKEgQV&amp;start=125" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>映像視聴実験</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 15px;
+  text-align: center;
+}
+
+#player {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  min-height: 200px;
+}
+
+#message {
+  font-size: 18px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>映像視聴に関する調査</h2>
+
+<p>以下の動画をご視聴ください。</p>
+
+<div id="player"></div>
+
+<p id="message">読み込み中...</p>
+
+<script>
+const VIDEO_ID = "WgzZRA260X0";
+const START_TIME = 125;
+const PAUSE_TIME = 155;
+const PAUSE_DURATION = 10000;
+
+let player;
+let interrupted = false;
+let waiting = false;
+let resumeTimer;
+let monitor;
+
+function showMessage(text) {
+  document.getElementById("message").textContent = text;
+}
+
+function onYouTubeIframeAPIReady() {
+
+  player = new YT.Player("player", {
+
+    videoId: VIDEO_ID,
+
+    playerVars: {
+      start: START_TIME,
+      playsinline: 1,
+      origin: location.origin
+    },
+
+    events: {
+      onReady: onPlayerReady,
+      onStateChange: onPlayerStateChange,
+
+      onAutoplayBlocked: function() {
+        showMessage("再生ボタンを押してください。");
+      },
+
+      onError: function(event) {
+        showMessage("エラー：" + event.data);
+      }
+    }
+  });
+}
+
+function onPlayerReady() {
+
+  showMessage("再生ボタンを押してください。");
+
+  monitor = setInterval(function() {
+
+    if (
+      !interrupted &&
+      player.getPlayerState() === YT.PlayerState.PLAYING &&
+      player.getCurrentTime() >= PAUSE_TIME
+    ) {
+
+      interrupted = true;
+      waiting = true;
+      player.pauseVideo();
+
+    }
+
+  }, 100);
+}
+
+function onPlayerStateChange(event) {
+
+  if (
+    event.data === YT.PlayerState.PAUSED &&
+    waiting
+  ) {
+
+    waiting = false;
+
+    showMessage("一時停止中です。自動で再開します。");
+
+    resumeTimer = setTimeout(function() {
+
+      player.playVideo();
+
+    }, PAUSE_DURATION);
+  }
+
+  if (event.data === YT.PlayerState.PLAYING) {
+
+    clearTimeout(resumeTimer);
+    showMessage("動画を再生しています。");
+
+  }
+
+  if (event.data === YT.PlayerState.ENDED) {
+
+    clearInterval(monitor);
+    clearTimeout(resumeTimer);
+    showMessage("動画の視聴が終了しました。");
+
+  }
+}
+</script>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+</body>
+</html>
