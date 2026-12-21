@@ -11,7 +11,7 @@ content="width=device-width, initial-scale=1.0">
 body {
   font-family: sans-serif;
   max-width: 850px;
-  margin: 40px auto;
+  margin: 30px auto;
   padding: 15px;
   text-align: center;
 }
@@ -19,13 +19,36 @@ body {
 #player {
   width: 100%;
   aspect-ratio: 16/9;
-  height: auto;
   min-height: 200px;
+  height: auto;
+}
+
+#breakImage {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  margin-top: 12px;
 }
 
 #message {
-  font-size: 18px;
-  margin-top: 20px;
+  font-size: 16px;
+  margin: 15px 0;
+}
+
+#finish {
+  padding: 30px 10px;
+}
+
+#survey {
+  background: #245a94;
+  color: white;
+  padding: 15px 25px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
 }
 </style>
 </head>
@@ -34,26 +57,63 @@ body {
 
 <h2>映像視聴に関する調査</h2>
 
-<p>以下の動画をご視聴ください。</p>
+<div id="experiment">
 
-<div id="player"></div>
+  <div id="player"></div>
 
-<p id="message">読み込み中...</p>
+  <img
+    id="breakImage"
+    src="interruption.jpg"
+    alt="中断中の画像"
+    hidden>
+
+  <p id="message">読み込み中...</p>
+
+</div>
+
+<div id="finish" hidden>
+
+  <h3>動画の視聴が終了しました。</h3>
+
+  <p>ご視聴ありがとうございました。</p>
+
+  <a id="survey" hidden>
+    アンケートに進む
+  </a>
+
+</div>
 
 <script>
+
+/* 実験条件の設定 */
+
 const VIDEO_ID = "WgzZRA260X0";
+
 const START_TIME = 125;
+
 const PAUSE_TIME = 155;
+
+const END_TIME = 185;
+
 const PAUSE_DURATION = 10000;
+
+const SURVEY_URL = "";
+
+/* 以下は動画制御用 */
 
 let player;
 let interrupted = false;
 let waiting = false;
+let finished = false;
 let resumeTimer;
 let monitor;
 
+const image =
+  document.getElementById("breakImage");
+
 function showMessage(text) {
-  document.getElementById("message").textContent = text;
+  document.getElementById("message")
+    .textContent = text;
 }
 
 function onYouTubeIframeAPIReady() {
@@ -64,7 +124,10 @@ function onYouTubeIframeAPIReady() {
 
     playerVars: {
       start: START_TIME,
+      end: END_TIME,
       playsinline: 1,
+      rel: 0,
+      fs: 0,
       origin: location.origin
     },
 
@@ -73,11 +136,15 @@ function onYouTubeIframeAPIReady() {
       onStateChange: onPlayerStateChange,
 
       onAutoplayBlocked: function() {
-        showMessage("再生ボタンを押してください。");
+        showMessage(
+          "再生ボタンを押してください。"
+        );
       },
 
       onError: function(event) {
-        showMessage("エラー：" + event.data);
+        showMessage(
+          "動画エラー：" + event.data
+        );
       }
     }
   });
@@ -85,26 +152,40 @@ function onYouTubeIframeAPIReady() {
 
 function onPlayerReady() {
 
-  showMessage("再生ボタンを押してください。");
+  showMessage(
+    "再生ボタンを押してください。"
+  );
 
   monitor = setInterval(function() {
 
+    if (finished) return;
+
+    const current = player.getCurrentTime();
+
+    if (current >= END_TIME) {
+      finishExperiment();
+      return;
+    }
+
     if (
       !interrupted &&
-      player.getPlayerState() === YT.PlayerState.PLAYING &&
-      player.getCurrentTime() >= PAUSE_TIME
+      player.getPlayerState()
+        === YT.PlayerState.PLAYING &&
+      current >= PAUSE_TIME
     ) {
 
       interrupted = true;
       waiting = true;
-      player.pauseVideo();
 
+      player.pauseVideo();
     }
 
   }, 100);
 }
 
 function onPlayerStateChange(event) {
+
+  if (finished) return;
 
   if (
     event.data === YT.PlayerState.PAUSED &&
@@ -113,33 +194,73 @@ function onPlayerStateChange(event) {
 
     waiting = false;
 
-    showMessage("一時停止中です。自動で再開します。");
+    image.hidden = false;
+
+    showMessage(
+      "まもなく映像が再開されます。"
+    );
 
     resumeTimer = setTimeout(function() {
+
+      if (finished) return;
+
+      image.hidden = true;
 
       player.playVideo();
 
     }, PAUSE_DURATION);
   }
 
-  if (event.data === YT.PlayerState.PLAYING) {
+  if (
+    event.data === YT.PlayerState.PLAYING
+  ) {
 
     clearTimeout(resumeTimer);
-    showMessage("動画を再生しています。");
 
+    image.hidden = true;
+
+    showMessage("");
   }
 
-  if (event.data === YT.PlayerState.ENDED) {
+  if (
+    event.data === YT.PlayerState.ENDED
+  ) {
 
-    clearInterval(monitor);
-    clearTimeout(resumeTimer);
-    showMessage("動画の視聴が終了しました。");
-
+    finishExperiment();
   }
 }
+
+function finishExperiment() {
+
+  if (finished) return;
+
+  finished = true;
+
+  clearInterval(monitor);
+  clearTimeout(resumeTimer);
+
+  player.destroy();
+
+  document.getElementById("experiment")
+    .hidden = true;
+
+  document.getElementById("finish")
+    .hidden = false;
+
+  if (SURVEY_URL) {
+
+    const survey =
+      document.getElementById("survey");
+
+    survey.href = SURVEY_URL;
+    survey.hidden = false;
+  }
+}
+
 </script>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://www.youtube.com/iframe_api">
+</script>
 
 </body>
 </html>
