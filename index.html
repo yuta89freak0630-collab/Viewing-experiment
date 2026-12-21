@@ -162,7 +162,14 @@ function onPlayerReady() {
 
     if (finished) return;
 
-    const current = player.getCurrentTime();
+    if (
+  player.getPlayerState() === YT.PlayerState.PLAYING &&
+  current > 0 &&
+  current < START_TIME - 2
+) {
+  player.seekTo(START_TIME, true);
+  return;
+}
 
     if (current >= END_TIME) {
       finishExperiment();
