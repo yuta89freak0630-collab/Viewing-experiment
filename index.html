@@ -135,6 +135,19 @@ const PAUSE_DURATION = 10000;
 
 const SURVEY_URL = "https://forms.gle/sKnwag3R74rNCBhE8";
 
+  // 実験条件のランダム振り分け
+
+let group = localStorage.getItem("experimentGroup");
+
+if (group !== "A" && group !== "B") {
+
+  group = Math.random() < 0.5 ? "A" : "B";
+
+  localStorage.setItem("experimentGroup", group);
+
+}
+
+const INTERRUPTION = group === "A";
 /* 以下は動画制御用 */
 
 let player;
@@ -213,23 +226,17 @@ function onPlayerReady() {
       finishExperiment();
       return;
     }
-
     if (
-  INTERRUPTION &&
-  !interrupted &&
-  player.getPlayerState() === YT.PlayerState.PLAYING &&
-  current >= PAUSE_TIME
-) {
-  interrupted = true;
-  waiting = true;
-  player.pauseVideo();
-} {
-
+      INTERRUPTION &&
+      !interrupted &&
+      player.getPlayerState() === YT.PlayerState.PLAYING &&
+      current >= PAUSE_TIME
+    ) {
       interrupted = true;
       waiting = true;
-
       player.pauseVideo();
     }
+   
 
   }, 100);
 }
@@ -302,15 +309,7 @@ function finishExperiment() {
   document.getElementById("finish")
     .hidden = false;
 
-  let group = localStorage.getItem("experimentGroup");
-
-if (group !== "A" && group !== "B") {
-  group = Math.random() < 0.5 ? "A" : "B";
-  localStorage.setItem("experimentGroup", group);
-}
-
-const INTERRUPTION = group === "A";
-
+  document.getElementById("groupCode").textContent = group;
   if (SURVEY_URL) {
 
     const survey =
