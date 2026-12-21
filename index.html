@@ -50,6 +50,21 @@ body {
 [hidden] {
   display: none !important;
 }
+  #breakImage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background-color: black;
+  margin: 0 auto;
+}
+
+#breakImage[hidden] {
+  display: none !important;
+}
+
+#breakImage:not([hidden]) {
+  display: block;
+}
 </style>
 </head>
 
@@ -205,7 +220,8 @@ function onPlayerStateChange(event) {
 
     waiting = false;
 
-    image.hidden = false;
+    player.getIframe().style.display = "none";
+image.hidden = false;
 
     showMessage(
       "まもなく映像が再開されます。"
@@ -216,8 +232,11 @@ function onPlayerStateChange(event) {
       if (finished) return;
 
       image.hidden = true;
+player.getIframe().style.display = "block";
 
-      player.playVideo();
+requestAnimationFrame(function() {
+  player.playVideo();
+});
 
     }, PAUSE_DURATION);
   }
