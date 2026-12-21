@@ -88,16 +88,23 @@ body {
 
 <div id="finish" hidden>
 
-  <h3>動画の視聴が終了しました。</h3>
+  <h2>映像の視聴が終了しました</h2>
 
-  <p>ご視聴ありがとうございました。</p>
+  <p>
+    ご視聴ありがとうございました。<br>
+    引き続き、アンケートへの<br>
+    ご回答をお願いいたします。
+  </p>
 
   <a id="survey" hidden>
-    アンケートに進む
+    アンケートに回答する　→
   </a>
 
-</div>
+  <p style="font-size:14px; color:#666;">
+    回答所要時間：約3分
+  </p>
 
+</div>
 <script>
 
 /* 実験条件の設定 */
@@ -112,7 +119,7 @@ const END_TIME = 145;
 
 const PAUSE_DURATION = 10000;
 
-const SURVEY_URL = "";
+const SURVEY_URL = "https://forms.gle/sKnwag3R74rNCBhE8";
 
 /* 以下は動画制御用 */
 
