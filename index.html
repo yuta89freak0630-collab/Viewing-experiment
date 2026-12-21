@@ -86,23 +86,37 @@ body {
 
 </div>
 
-<div id="finish" hidden>
+  <div id="finish" hidden>
 
   <h2>映像の視聴が終了しました</h2>
 
+  <p>ご視聴ありがとうございました。</p>
+
+  <p>あなたの回答コードは</p>
+
+  <div style="
+    font-size:60px;
+    font-weight:bold;
+    color:#245a94;
+    margin:20px auto;
+    background:#f0f5ff;
+    padding:20px;
+    border-radius:12px;
+    max-width:200px;
+  ">
+    <span id="groupCode"></span>
+  </div>
+
   <p>
-    ご視聴ありがとうございました。<br>
-    引き続き、アンケートへの<br>
-    ご回答をお願いいたします。
+    上記の回答コードを覚えてから、<br>
+    アンケートにお進みください。
   </p>
+
+  <br>
 
   <a id="survey" hidden>
-    アンケートに回答する　→
+    アンケートに回答する →
   </a>
-
-  <p style="font-size:14px; color:#666;">
-    回答所要時間：約3分
-  </p>
 
 </div>
 <script>
@@ -201,11 +215,15 @@ function onPlayerReady() {
     }
 
     if (
-      !interrupted &&
-      player.getPlayerState()
-        === YT.PlayerState.PLAYING &&
-      current >= PAUSE_TIME
-    ) {
+  INTERRUPTION &&
+  !interrupted &&
+  player.getPlayerState() === YT.PlayerState.PLAYING &&
+  current >= PAUSE_TIME
+) {
+  interrupted = true;
+  waiting = true;
+  player.pauseVideo();
+} {
 
       interrupted = true;
       waiting = true;
@@ -283,6 +301,15 @@ function finishExperiment() {
 
   document.getElementById("finish")
     .hidden = false;
+
+  let group = localStorage.getItem("experimentGroup");
+
+if (group !== "A" && group !== "B") {
+  group = Math.random() < 0.5 ? "A" : "B";
+  localStorage.setItem("experimentGroup", group);
+}
+
+const INTERRUPTION = group === "A";
 
   if (SURVEY_URL) {
 
